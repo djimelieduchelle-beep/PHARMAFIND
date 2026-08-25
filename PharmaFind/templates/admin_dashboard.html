@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · PharmaFind{% endblock %}
+{% block content %}
+<section class="admin-header">
+  <div>
+    <div class="eyebrow">ADMIN DASHBOARD</div>
+    <h1>PharmaFind data centre</h1>
+    <p>Signed in as <strong>{{ session.admin_username }}</strong>. Keep availability and prices up to date.</p>
+  </div>
+  <a class="secondary-btn" href="{{ url_for('admin_logout') }}">Log out</a>
+</section>
+
+<section class="stats">
+  <div><span>Medicines</span><strong>{{ medicines|length }}</strong></div>
+  <div><span>Pharmacies</span><strong>{{ pharmacies|length }}</strong></div>
+  <div><span>Stock records</span><strong>{{ stocks|length }}</strong></div>
+</section>
+
+<div class="admin-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>Add medicine</h2><span>CATALOG</span></div>
+    <form method="post" action="{{ url_for('add_medicine') }}" class="admin-form">
+      <label>Name<input name="name" placeholder="e.g. Paracetamol" required></label>
+      <div class="two"><label>Strength<input name="strength" placeholder="500 mg"></label><label>Form<input name="form" placeholder="Tablet"></label></div>
+      <label class="check"><input type="checkbox" name="prescription_required" checked> Prescription required</label>
+      <button class="primary-btn" type="submit">Add medicine</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Add pharmacy</h2><span>LOCATIONS</span></div>
+    <form method="post" action="{{ url_for('add_pharmacy') }}" class="admin-form">
+      <label>Name<input name="name" placeholder="Pharmacy name" required></label>
+      <label>Address<input name="address" placeholder="Bonamoussadi, Douala" required></label>
+      <div class="two"><label>City<input name="city" value="Douala"></label><label>Phone<input name="phone"></label></div>
+      <div class="two"><label>Latitude<input type="number" step="any" name="latitude" required></label><label>Longitude<input type="number" step="any" name="longitude" required></label></div>
+      <label>Opening hours<input name="opening_hours" value="08:00 - 20:00"></label>
+      <button class="primary-btn" type="submit">Add pharmacy</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel stock-panel">
+  <div class="panel-head"><h2>Update availability & price</h2><span>INVENTORY</span></div>
+  <form method="post" action="{{ url_for('add_or_update_stock') }}" class="stock-form">
+    <label>Medicine
+      <select name="medicine_id" required>
+        {% for m in medicines %}<option value="{{ m.id }}">{{ m.name }} {{ m.strength }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Pharmacy
+      <select name="pharmacy_id" required>
+        {% for p in pharmacies %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Quantity<input type="number" min="0" name="quantity" value="0" required></label>
+    <label>Price (FCFA)<input type="number" min="0" step="1" name="price" value="0" required></label>
+    <button class="primary-btn" type="submit">Save stock</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Medicine</th><th>Pharmacy</th><th>Quantity</th><th>Price</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+      {% for s in stocks %}
+        <tr>
+          <td><strong>{{ s.medicine.name }}</strong><small>{{ s.medicine.strength }} {{ s.medicine.form }}</small></td>
+          <td>{{ s.pharmacy.name }}<small>{{ s.pharmacy.city }}</small></td>
+          <td><span class="qty {{ 'low' if s.quantity < 5 else '' }}">{{ s.quantity }}</span></td>
+          <td>{{ "%.0f"|format(s.price) }} FCFA</td>
+          <td>{{ s.updated_at.strftime("%Y-%m-%d %H:%M") if s.updated_at else "-" }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_stock', stock_id=s.id) }}" onsubmit="return confirm('Delete this stock record?')">
+              <button class="delete-btn" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">No stock records yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="admin-help">
+  <strong>Data-entry workflow:</strong> create a medicine → create a pharmacy with GPS coordinates → add/update its stock quantity and price → users can search immediately.
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Search results · PharmaFind{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<section class="results-header">
+  <div>
+    <div class="eyebrow">SEARCH RESULTS</div>
+    <h1>{{ query or "Medicine" }}</h1>
+    <p>{{ results|length }} pharmacy result(s) with stock currently recorded.</p>
+  </div>
+  <a class="secondary-btn" href="{{ url_for('index') }}">← New search</a>
+</section>
+
+<div class="results-layout">
+  <section class="results-list">
+    {% if results %}
+      {% for item in results %}
+      <article class="pharmacy-card">
+        <div class="pharmacy-top">
+          <div>
+            <span class="available">● IN STOCK</span>
+            <h2>{{ item.pharmacy }}</h2>
+            <p>{{ item.address }} · {{ item.city }}</p>
+          </div>
+          <div class="price">{{ "%.0f"|format(item.price) }} <small>FCFA</small></div>
+        </div>
+        <div class="details">
+          <span>📦 {{ item.quantity }} units recorded</span>
+          {% if item.distance_km is defined %}<span>📍 {{ item.distance_km }} km away</span>{% endif %}
+          <span>🕒 {{ item.opening_hours }}</span>
+        </div>
+        <div class="card-actions">
+          <button class="outline-btn map-btn" data-lat="{{ item.latitude }}" data-lng="{{ item.longitude }}">View on map</button>
+          {% if item.phone %}<a class="outline-btn" href="tel:{{ item.phone }}">Call pharmacy</a>{% endif %}
+        </div>
+        {% if item.prescription_required %}
+          <div class="prescription-note">Prescription medicine — carry a valid prescription and confirm stock before travelling.</div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">⌕</div>
+        <h2>No current stock found</h2>
+        <p>Try another medicine name or city. Stock information depends on pharmacy updates.</p>
+      </div>
+    {% endif %}
+  </section>
+  <aside>
+    <div id="map"></div>
+    <div class="map-caption">Interactive pharmacy map</div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const results = {{ results|tojson }};
+const map = L.map('map').setView([4.0511, 9.7043], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const markers = [];
+results.forEach((r) => {
+  const marker = L.marker([r.latitude, r.longitude]).addTo(map)
+    .bindPopup(`<strong>${r.pharmacy}</strong><br>${r.address}<br><b>${Number(r.price).toLocaleString()} FCFA</b>`);
+  markers.push(marker);
+});
+if (markers.length) {
+  const group = L.featureGroup(markers);
+  map.fitBounds(group.getBounds().pad(0.18));
+}
+document.querySelectorAll('.map-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const lat = Number(btn.dataset.lat), lng = Number(btn.dataset.lng);
+    map.setView([lat, lng], 16);
+  });
+});
+</script>
+{% endblock %}

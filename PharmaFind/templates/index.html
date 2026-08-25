@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}PharmaFind · Find medicine near you{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">HEALTHTECH · SMART PHARMACY SEARCH</div>
+    <h1>Find the medicine you need, <span>without the door-to-door search.</span></h1>
+    <p>Search participating pharmacies to compare availability, price and location in one place.</p>
+
+    <form class="search-box" action="{{ url_for('search') }}" method="get" id="searchForm">
+      <div class="field">
+        <label for="medicine">Medicine name</label>
+        <input id="medicine" name="medicine" placeholder="e.g. Paracetamol" required autocomplete="off">
+      </div>
+      <div class="field small-field">
+        <label for="city">City</label>
+        <input id="city" name="city" value="Douala" placeholder="e.g. Douala">
+      </div>
+      <input type="hidden" name="lat" id="lat">
+      <input type="hidden" name="lng" id="lng">
+      <button class="primary-btn" type="submit">Search <span>→</span></button>
+    </form>
+
+    <button class="location-btn" type="button" id="locationBtn">◎ Use my location for distance sorting</button>
+    <p class="location-status" id="locationStatus"></p>
+  </div>
+
+  <div class="hero-card">
+    <div class="map-preview">
+      <div class="map-grid"></div>
+      <div class="map-pin pin-one">+</div>
+      <div class="map-pin pin-two">+</div>
+      <div class="map-pin pin-three">+</div>
+      <div class="map-center"><div class="pulse"></div>YOU</div>
+    </div>
+    <div class="hero-card-bottom">
+      <div><strong>Nearby availability</strong><br><small>Stock · price · distance</small></div>
+      <div class="mini-badge">LIVE</div>
+    </div>
+  </div>
+</section>
+
+<section class="how-section">
+  <div>
+    <div class="eyebrow">HOW IT WORKS</div>
+    <h2>Three steps. One search.</h2>
+  </div>
+  <div class="steps">
+    <article><b>01</b><h3>Search</h3><p>Enter the prescribed medicine name.</p></article>
+    <article><b>02</b><h3>Compare</h3><p>See pharmacies with available stock and prices.</p></article>
+    <article><b>03</b><h3>Go</h3><p>Choose a convenient pharmacy and verify before travelling.</p></article>
+  </div>
+</section>
+
+<section class="notice">
+  <strong>Prescription safety:</strong> PharmaFind is an availability and price locator. It does not diagnose conditions or recommend medicines. For prescription medicines, follow your prescriber’s instructions.
+</section>
+{% endblock %}
